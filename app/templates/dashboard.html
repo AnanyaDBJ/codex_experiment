@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SignalDesk Dashboard</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body class="app-body">
+    <div class="dashboard-shell">
+      <header class="topbar">
+        <div>
+          <div class="eyebrow">SignalDesk Operations Console</div>
+          <h1>Support Triage Command</h1>
+        </div>
+        <div class="topbar-actions">
+          <span class="chip">{{ "Demo mode" if demo_mode else "Live OpenAI mode" }}</span>
+          <form method="post" action="/logout">
+            <button class="secondary" type="submit">Log out</button>
+          </form>
+        </div>
+      </header>
+
+      <section class="stats-grid">
+        <article class="stat-card">
+          <span class="stat-label">Tickets processed</span>
+          <strong>{{ metrics.total_tickets }}</strong>
+          <span class="stat-foot">Persisted telecom incidents in the queue</span>
+        </article>
+        <article class="stat-card">
+          <span class="stat-label">Active runs</span>
+          <strong>{{ metrics.open_runs }}</strong>
+          <span class="stat-foot">Agent workflows still in-flight</span>
+        </article>
+        <article class="stat-card">
+          <span class="stat-label">Minutes saved</span>
+          <strong>{{ metrics.total_saved }}</strong>
+          <span class="stat-foot">Recovered first-pass triage time</span>
+        </article>
+        <article class="stat-card">
+          <span class="stat-label">Auto-correlated</span>
+          <strong>{{ metrics.matched_existing }}</strong>
+          <span class="stat-foot">Tickets linked to active incidents</span>
+        </article>
+      </section>
+
+      <section class="hero-grid">
+        <div class="hero-card">
+          <h2>New Incident Intake</h2>
+          <p>Submitting a ticket triggers a Python agent workflow that correlates active issues, checks area health, and asks Codex to generate the next operational artifact.</p>
+          <form class="ticket-form" method="post" action="/tickets">
+            <div class="field-row">
+              <label>Customer name<input name="customer_name" value="Ava N." required /></label>
+              <label>Account ID<input name="account_id" value="ACC-20491" required /></label>
+            </div>
+            <div class="field-row">
+              <label>Area
+                <select name="area">
+                  <option>Parramatta</option>
+                  <option>Sydney CBD</option>
+                  <option>Chatswood</option>
+                  <option>Newcastle</option>
+                </select>
+              </label>
+              <label>Service
+                <select name="service_type">
+                  <option>Mobile Data</option>
+                  <option>Business Internet</option>
+                  <option>Home Broadband</option>
+                </select>
+              </label>
+              <label>Priority
+                <select name="priority">
+                  <option>P1</option>
+                  <option selected>P2</option>
+                  <option>P3</option>
+                </select>
+              </label>
+            </div>
+            <div class="field-row">
+              <label>Latitude<input name="latitude" value="-33.8150" required /></label>
+              <label>Longitude<input name="longitude" value="151.0011" required /></label>
+            </div>
+            <label>Description
+              <textarea name="description" rows="4" required>Customer reports intermittent mobile data outage and unstable signal since 09:10 with repeated session drops across the Parramatta CBD area.</textarea>
+            </label>
+            <button type="submit">Launch Triage Workflow</button>
+          </form>
+        </div>
+
+        <div class="hero-card metrics-card">
+          <h2>Stakeholder Story</h2>
+          <ul class="metric-list">
+            <li><strong>Parallel triage</strong><span>Issue correlation and network assessment run together</span></li>
+            <li><strong>Codex artifacting</strong><span>Customer update or NOC escalation is generated inside the workflow</span></li>
+            <li><strong>Persistent trace</strong><span>Every step and artifact is stored, queryable, and replayable</span></li>
+            <li><strong>Operational follow-through</strong><span>NOC tickets, support cases, and outbound notifications are persisted as system actions</span></li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="list-section">
+        <div class="section-heading">
+          <h2>Recent Tickets</h2>
+          <p>Open a ticket to view the live workflow, geospatial evidence, and Codex output.</p>
+        </div>
+        <div class="ticket-list">
+          {% for ticket in tickets %}
+          <a class="ticket-row" href="/tickets/{{ ticket.id }}">
+            <div>
+              <div class="ticket-title">{{ ticket.customer_name }} · {{ ticket.area }}</div>
+              <div class="ticket-meta">{{ ticket.service_type }} · {{ ticket.priority }} · {{ ticket.created_at }}</div>
+            </div>
+            <div class="ticket-state">
+              <span class="status-pill {{ ticket.run_status or 'queued' }}">{{ ticket.run_status or 'queued' }}</span>
+              <span class="disposition">{{ ticket.disposition or "Awaiting outcome" }}</span>
+            </div>
+          </a>
+          {% else %}
+          <div class="empty-state">No tickets yet. Launch the first triage workflow above.</div>
+          {% endfor %}
+        </div>
+      </section>
+    </div>
+  </body>
+</html>

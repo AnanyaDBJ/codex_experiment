@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SignalDesk Incident {{ ticket.id }}</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body class="app-body">
+    <div class="detail-shell" data-run-id="{{ run_id }}" data-lat="{{ ticket.latitude }}" data-lng="{{ ticket.longitude }}">
+      <header class="detail-header">
+        <div>
+          <a class="back-link" href="/dashboard">← Back to dashboard</a>
+          <div class="eyebrow">Live Incident Workflow</div>
+          <h1>{{ ticket.customer_name }} · {{ ticket.area }}</h1>
+        </div>
+        <div class="chip">{{ "Demo mode" if demo_mode else "Live OpenAI mode" }}</div>
+      </header>
+
+      <section class="detail-grid">
+        <aside class="panel ticket-panel">
+          <h2>Ticket context</h2>
+          <dl class="meta-grid">
+            <div><dt>Account</dt><dd>{{ ticket.account_id }}</dd></div>
+            <div><dt>Service</dt><dd>{{ ticket.service_type }}</dd></div>
+            <div><dt>Priority</dt><dd>{{ ticket.priority }}</dd></div>
+            <div><dt>Status</dt><dd>{{ ticket.status }}</dd></div>
+          </dl>
+          <p class="description">{{ ticket.description }}</p>
+        </aside>
+
+        <section class="panel workflow-panel">
+          <div class="panel-heading">
+            <h2>Programmatic execution</h2>
+            <span id="run-status" class="status-pill queued">queued</span>
+          </div>
+          <div id="summary-card" class="summary-card hidden"></div>
+          <div id="workflow-graph" class="workflow-graph"></div>
+          <div id="step-list" class="step-list"></div>
+        </section>
+
+        <aside class="panel map-panel">
+          <div class="panel-heading">
+            <h2>Geospatial evidence</h2>
+            <span id="savings-pill" class="chip">Assessing</span>
+          </div>
+          <div class="map-stage">
+            <svg viewBox="0 0 420 280" class="signal-map">
+              <defs>
+                <radialGradient id="pulse" cx="50%" cy="50%">
+                  <stop offset="0%" stop-color="#8cc9ff" stop-opacity="0.95"></stop>
+                  <stop offset="100%" stop-color="#8cc9ff" stop-opacity="0"></stop>
+                </radialGradient>
+              </defs>
+              <rect x="0" y="0" width="420" height="280" rx="18" class="map-bg"></rect>
+              <path d="M30 40 L390 70 L360 240 L60 220 Z" class="map-frame"></path>
+              <path d="M120 30 L110 250" class="grid-line"></path>
+              <path d="M240 35 L220 245" class="grid-line"></path>
+              <path d="M330 55 L310 240" class="grid-line"></path>
+              <path d="M40 120 L380 150" class="grid-line"></path>
+              <path d="M50 195 L365 210" class="grid-line"></path>
+              <circle id="ticket-pulse" cx="200" cy="140" r="52" fill="url(#pulse)"></circle>
+              <circle id="ticket-point" cx="200" cy="140" r="7" class="ticket-point"></circle>
+            </svg>
+            <div id="map-caption" class="map-caption">Waiting for network evidence...</div>
+          </div>
+          <div class="artifact-card">
+            <h3>Codex artifacts</h3>
+            <div id="artifact-card">
+              <div class="artifact-placeholder">Codex will generate operational artifacts as the run completes.</div>
+            </div>
+          </div>
+        </aside>
+      </section>
+
+      <section class="ops-grid ops-grid-wide">
+        <section class="panel">
+          <div class="panel-heading">
+            <h2>Telemetry trend</h2>
+            <span class="chip" id="trend-chip">Loading</span>
+          </div>
+          <div id="telemetry-chart" class="chart-shell">
+            <div class="artifact-placeholder">Historical network evidence will appear here.</div>
+          </div>
+        </section>
+        <section class="panel">
+          <div class="panel-heading">
+            <h2>Change windows</h2>
+            <span class="chip" id="change-chip">Pending</span>
+          </div>
+          <div id="change-list" class="action-list">
+            <div class="artifact-placeholder">Change calendar correlation will appear here.</div>
+          </div>
+        </section>
+      </section>
+
+      <section class="ops-grid">
+        <section class="panel">
+          <div class="panel-heading">
+            <h2>Escalations</h2>
+            <span class="chip" id="escalation-count">0 actions</span>
+          </div>
+          <div id="escalation-list" class="action-list">
+            <div class="artifact-placeholder">Codex will generate an operational artifact as the run completes.</div>
+          </div>
+        </section>
+        <section class="panel">
+          <div class="panel-heading">
+            <h2>Notifications</h2>
+            <span class="chip" id="notification-count">0 messages</span>
+          </div>
+          <div id="notification-list" class="action-list">
+            <div class="artifact-placeholder">Notifications will appear once the workflow commits operations.</div>
+          </div>
+        </section>
+      </section>
+    </div>
+    <script src="/static/app.js"></script>
+  </body>
+</html>
