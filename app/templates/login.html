@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SignalDesk Login</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body class="login-body">
+    <main class="login-shell">
+      <section class="login-panel">
+        <div class="eyebrow">Telecom Incident Intelligence</div>
+        <h1>SignalDesk</h1>
+        <p class="lede">Agentic support triage with visible Codex execution, persistent incidents, and geospatial context.</p>
+        {% if error %}
+        <div class="error-banner">{{ error }}</div>
+        {% endif %}
+        <form method="post" action="/login" class="stack-form">
+          <label>Email<input type="email" name="email" value="{{ demo_email }}" required /></label>
+          <label>Password<input type="password" name="password" value="{{ demo_password }}" required /></label>
+          <button type="submit">Enter SignalDesk</button>
+        </form>
+        <p class="demo-note">Demo account: <strong>{{ demo_email }}</strong> / <strong>{{ demo_password }}</strong></p>
+      </section>
+    </main>
+  </body>
+</html>
